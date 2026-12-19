@@ -1,0 +1,34 @@
+# Bioconductor Package Monitor with n8n
+
+> Importable n8n workflow and GitHub Action that run the Bioconductor Packages Scraper Apify Actor for one or more search queries, compare each returned package with the previous run, and send new packages plus title, author, package ID and release changes to Slack with optional Google Sheets rows.
+
+## Key facts
+
+- Workflow file: `workflows/bioconductor-package-monitor.json`
+- Actor: https://apify.com/benthepythondev/bioconductor-packages-scraper
+- Business: apify, publisher benthepythondev
+- Purpose: monitor Bioconductor packages by query and report new and changed package metadata across runs
+- Outputs: package, package_id, title, author, release, package_url, source, search, change_type, changed_fields, previous, first_seen, last_seen
+- Change detection: packages keyed by search query and package name in n8n workflow static data or a JSON state file for the GitHub Action; entries unseen for 90 days are pruned; removed packages are not reported
+- Local filters: titleFilter keeps packages whose name or title contains any listed term; excludeKeyword drops packages whose name, title or author contains any listed term
+- Deliveries: Slack incoming webhook, Google Sheets append, or a JSON file from the GitHub Action
+- Credentials: one Apify API token in a Header Auth credential. No Bioconductor API key, login, cookie, proxy, database or LLM key.
+- Empty runs: the Actor returns an empty dataset for a query with no matches; the workflow HTTP node sets `neverError` and the Code node and runner treat empty arrays, the `no_results` marker and HTTP 400 `run-failed` responses as no rows
+- Price: Apify pay-per-event billing on the Actor page. On 19 December 2026 the Store page listed the Actor from $1.60 per 1,000 results; Free plan event prices were $0.00005 per run start and $0.0020 per saved result.
+
+## Files
+
+- [README.md](https://github.com/benthepythondev00/bioconductor-packages-scraper-n8n-workflow/blob/main/README.md): setup, inputs, outputs, cost and FAQ
+- [bioconductor-package-monitor.json](https://github.com/benthepythondev00/bioconductor-packages-scraper-n8n-workflow/blob/main/workflows/bioconductor-package-monitor.json): importable n8n workflow
+- [action.yml](https://github.com/benthepythondev00/bioconductor-packages-scraper-n8n-workflow/blob/main/action.yml): composite GitHub Action
+- [run_bioconductor_packages.py](https://github.com/benthepythondev00/bioconductor-packages-scraper-n8n-workflow/blob/main/scripts/run_bioconductor_packages.py): standard-library Python runner
+- [real-run.json](https://github.com/benthepythondev00/bioconductor-packages-scraper-n8n-workflow/blob/main/examples/real-run.json): five real rows from the live Actor run on 19 December 2026
+
+## Links
+
+- Bioconductor Packages Scraper Actor: https://apify.com/benthepythondev/bioconductor-packages-scraper
+- Apify Actor runs API: https://docs.apify.com/api/v2/act-runs-post
+- n8n HTTP Request node: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/
+- GitHub Action metadata syntax: https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+- Bioconductor about and open source mission: https://bioconductor.org/about/
+- Bioconductor release announcements: https://bioconductor.org/about/release-announcements/

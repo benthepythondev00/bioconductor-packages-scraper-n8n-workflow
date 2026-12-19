@@ -1,0 +1,72 @@
+name: Bioconductor Package Monitor
+description: Run the Bioconductor Packages Scraper Apify Actor and save new or changed packages plus a plain-text digest.
+author: benthepythondev
+branding:
+  icon: database
+  color: blue
+inputs:
+  apify_token:
+    description: Apify API token with permission to run Actors.
+    required: true
+  queries:
+    description: Comma or newline separated package or topic queries, for example "genomics, single-cell". Maximum 20 per run.
+    required: false
+    default: "genomics, single-cell"
+  max_results:
+    description: Maximum Bioconductor packages requested per search query from 1 to 1000.
+    required: false
+    default: "10"
+  title_filter:
+    description: Comma-separated terms; a package is kept when any term appears in its name or title, for example "single-cell, CRISPR".
+    required: false
+    default: ""
+  exclude_keyword:
+    description: Comma-separated words to drop when they appear in package, title or author, for example "deprecated, proteomics".
+    required: false
+    default: ""
+  state_days:
+    description: Days a package stays in the snapshot before it is pruned, 1 to 3650.
+    required: false
+    default: "90"
+  state_file:
+    description: JSON file storing the previous package snapshot so later runs report only new and changed packages. Leave empty to report every package as new.
+    required: false
+    default: bioconductor-packages-state.json
+  output_path:
+    description: File path for the JSON array of new and changed Bioconductor packages.
+    required: false
+    default: bioconductor-packages.json
+outputs:
+  count:
+    description: Number of new and changed packages returned.
+    value: ${{ steps.run.outputs.count }}
+  new_count:
+    description: Number of packages seen for the first time.
+    value: ${{ steps.run.outputs.new_count }}
+  updated_count:
+    description: Number of packages whose title, author, package ID or release changed since the previous run.
+    value: ${{ steps.run.outputs.updated_count }}
+  digest:
+    description: Plain-text digest of new and changed packages, ready for Slack or email.
+    value: ${{ steps.run.outputs.digest }}
+  output_path:
+    description: Path of the written JSON file.
+    value: ${{ steps.run.outputs.output_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify_token }}
+        BIOC_QUERIES: ${{ inputs.queries }}
+        BIOC_MAX_RESULTS: ${{ inputs.max_results }}
+        BIOC_TITLE_FILTER: ${{ inputs.title_filter }}
+        BIOC_EXCLUDE_KEYWORD: ${{ inputs.exclude_keyword }}
+        BIOC_STATE_DAYS: ${{ inputs.state_days }}
+        BIOC_STATE_FILE: ${{ inputs.state_file }}
+      run: |
+        python3 "${{ github.action_path }}/scripts/run_bioconductor_packages.py" \
+          --output "${{ inputs.output_path }}" \
+          --state-file "${{ inputs.state_file }}" \
+          --github-output "$GITHUB_OUTPUT"
